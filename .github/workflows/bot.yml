@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: "7,37 * * * *"
   workflow_dispatch:
+    inputs:
+      testbericht:
+        description: Stuur een testbericht
+        type: boolean
+        default: false
   push:
     branches: [main]
 permissions:
@@ -16,6 +21,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      issues: write
     steps:
       - uses: actions/checkout@v7
         with:
@@ -31,6 +37,20 @@ jobs:
           git add state.json
           git commit -m "Stand bijgewerkt"
           git push
+      - name: Testbericht maken
+        if: inputs.testbericht
+        run: |
+          echo "Testbericht van je tradebot" > melding_titel.txt
+          echo "Dit is een test. Er is niets gekocht of verkocht." > melding.md
+      - name: Bericht sturen
+        if: hashFiles('melding.md') != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EIGENAAR: ${{ github.repository_owner }}
+        run: |
+          printf '\n\nDashboard: https://%s.github.io/tradebot/\n\n@%s\n' "$EIGENAAR" "$EIGENAAR" >> melding.md
+          gh issue create --title "$(cat melding_titel.txt)" --body-file melding.md --assignee "$EIGENAAR"
       - run: mkdir site && cp dashboard.html site/index.html
       - uses: actions/upload-pages-artifact@v5
         with:

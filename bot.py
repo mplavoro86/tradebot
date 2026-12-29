@@ -66,6 +66,17 @@ def run(s, fetch, now):
     else: s["historie"].append(point)
     return s
 
+def melding(s, al_gemeld):
+    """Titel en tekst over nieuwe orders, of None als er niets gebeurd is."""
+    nieuw = s["log"][al_gemeld:]
+    if not nieuw: return None
+    eur = lambda x: f"€ {x:.2f}".replace(".", ",")
+    woord = lambda e: "gekocht" if e["actie"] == "koop" else "verkocht"
+    titel = ("Noodstop: " if s["gestopt"] else "") + ", ".join(f"{e['munt']} {woord(e)}" for e in nieuw)
+    regels = [f"- **{e['munt']} {woord(e)}** voor {eur(e['bedrag'])}. Reden: {e['reden']}." + (f" Resultaat: {eur(e['resultaat'])}." if "resultaat" in e else "") for e in nieuw]
+    if s["gestopt"]: regels.append("\nDe bot is gestopt en handelt niet meer.")
+    return titel, "\n".join(regels) + f"\n\nTotaal nu: {eur(total(s))} (nepgeld)."
+
 def kern(s): return [len(s["log"]), s["gestopt"], [m["candle"] for m in s["munten"].values()]]
 
 def save(s, path):
@@ -75,9 +86,12 @@ if __name__ == "__main__":
     f = Path("state.json")
     s = json.loads(f.read_text()) if f.exists() else new_state()
     voor = kern(s) if f.exists() else None
+    orders = len(s["log"])
     try: run(s, bitvavo, int(time.time() * 1000))
     except Exception as e: sys.exit(f"Controle mislukt, niets veranderd: {e}")
     save(s, f); dashboard.write(s)
+    m = melding(s, orders)
+    if m: Path("melding_titel.txt").write_text(m[0], encoding="utf-8"); Path("melding.md").write_text(m[1], encoding="utf-8")
     # alleen bewaren in de repository als er echt iets veranderd is, niet elk half uur voor een nieuwe koers
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a") as out: out.write(f"bewaren={'ja' if kern(s) != voor else 'nee'}\n")

@@ -8,3 +8,4 @@ Python 3.9+, geen extra pakketten. Echte orders zijn niet gebouwd.
 ## Automatisch draaien
 `.github/workflows/bot.yml` controleert elk half uur de koersen en ververst het dashboard op GitHub Pages.
 Eenmalig instellen: Settings, Pages, Source: **GitHub Actions**. Stoppen: Actions, Tradebot, Disable workflow.
+Bij elke koop, verkoop of noodstop maakt de workflow een issue aan, waarover GitHub de eigenaar mailt.
