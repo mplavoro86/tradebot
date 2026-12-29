@@ -1,0 +1,202 @@
+[
+ {
+  "mix": "BTC+ETH+SOL",
+  "naam": "Trend, elke 30 min",
+  "eind": 9.94,
+  "orders": 1458,
+  "kosten": 32.58,
+  "max_daling": 0.793,
+  "beste30": 0.258,
+  "mediaan30": -0.06,
+  "slechtste30": -0.296,
+  "vensters": 650,
+  "verdubbeld": 0,
+  "winst_pct": 0.26,
+  "per_munt": {
+   "BTC": 0.28,
+   "ETH": 0.16,
+   "SOL": 0.12
+  },
+  "dagen": 680
+ },
+ {
+  "mix": "BTC+ETH+SOL",
+  "naam": "Trend, elke 4 uur",
+  "eind": 39.71,
+  "orders": 237,
+  "kosten": 9.67,
+  "max_daling": 0.348,
+  "beste30": 0.298,
+  "mediaan30": -0.02,
+  "slechtste30": -0.186,
+  "vensters": 650,
+  "verdubbeld": 0,
+  "winst_pct": 0.41,
+  "per_munt": {
+   "BTC": 0.82,
+   "ETH": 0.8,
+   "SOL": 0.73
+  },
+  "dagen": 680
+ },
+ {
+  "mix": "BTC+ETH+SOL",
+  "naam": "Trend, 1x per dag",
+  "eind": 50.47,
+  "orders": 56,
+  "kosten": 2.4,
+  "max_daling": 0.3,
+  "beste30": 0.254,
+  "mediaan30": 0.0,
+  "slechtste30": -0.135,
+  "vensters": 650,
+  "verdubbeld": 0,
+  "winst_pct": 0.34,
+  "per_munt": {
+   "BTC": 0.73,
+   "ETH": 1.48,
+   "SOL": 0.62
+  },
+  "dagen": 680
+ },
+ {
+  "mix": "BTC+ETH+SOL",
+  "naam": "Snel +3%/-3%, elke 30 min",
+  "eind": 2.06,
+  "orders": 3188,
+  "kosten": 34.25,
+  "max_daling": 0.958,
+  "beste30": 0.289,
+  "mediaan30": -0.1,
+  "slechtste30": -0.525,
+  "vensters": 650,
+  "verdubbeld": 0,
+  "winst_pct": 0.23,
+  "per_munt": {
+   "BTC": 0.08,
+   "ETH": 0.02,
+   "SOL": 0.0
+  },
+  "dagen": 680
+ },
+ {
+  "mix": "BTC+ETH+SOL",
+  "naam": "Kopen en vasthouden",
+  "eind": 23.62,
+  "orders": 3,
+  "kosten": 0.15,
+  "max_daling": 0.608,
+  "beste30": 0.52,
+  "mediaan30": -0.003,
+  "slechtste30": -0.404,
+  "vensters": 650,
+  "verdubbeld": 0,
+  "winst_pct": 0.49,
+  "per_munt": {
+   "BTC": 0.56,
+   "ETH": 0.48,
+   "SOL": 0.29
+  },
+  "dagen": 680
+ },
+ {
+  "mix": "BTC+ETH+TRUMP",
+  "naam": "Trend, elke 30 min",
+  "eind": 12.79,
+  "orders": 1343,
+  "kosten": 43.27,
+  "max_daling": 0.76,
+  "beste30": 0.287,
+  "mediaan30": -0.073,
+  "slechtste30": -0.275,
+  "vensters": 601,
+  "verdubbeld": 0,
+  "winst_pct": 0.25,
+  "per_munt": {
+   "BTC": 0.37,
+   "ETH": 0.23,
+   "TRUMP": 0.08
+  },
+  "dagen": 631
+ },
+ {
+  "mix": "BTC+ETH+TRUMP",
+  "naam": "Trend, elke 4 uur",
+  "eind": 45.49,
+  "orders": 230,
+  "kosten": 11.82,
+  "max_daling": 0.372,
+  "beste30": 0.276,
+  "mediaan30": -0.027,
+  "slechtste30": -0.161,
+  "vensters": 601,
+  "verdubbeld": 0,
+  "winst_pct": 0.34,
+  "per_munt": {
+   "BTC": 0.92,
+   "ETH": 1.23,
+   "TRUMP": 0.25
+  },
+  "dagen": 631
+ },
+ {
+  "mix": "BTC+ETH+TRUMP",
+  "naam": "Trend, 1x per dag",
+  "eind": 48.38,
+  "orders": 54,
+  "kosten": 2.54,
+  "max_daling": 0.29,
+  "beste30": 0.17,
+  "mediaan30": -0.006,
+  "slechtste30": -0.147,
+  "vensters": 600,
+  "verdubbeld": 0,
+  "winst_pct": 0.33,
+  "per_munt": {
+   "BTC": 0.78,
+   "ETH": 1.48,
+   "TRUMP": 0.32
+  },
+  "dagen": 630
+ },
+ {
+  "mix": "BTC+ETH+TRUMP",
+  "naam": "Snel +3%/-3%, elke 30 min",
+  "eind": 3.88,
+  "orders": 3199,
+  "kosten": 47.53,
+  "max_daling": 0.919,
+  "beste30": 0.168,
+  "mediaan30": -0.127,
+  "slechtste30": -0.505,
+  "vensters": 601,
+  "verdubbeld": 0,
+  "winst_pct": 0.12,
+  "per_munt": {
+   "BTC": 0.15,
+   "ETH": 0.04,
+   "TRUMP": 0.0
+  },
+  "dagen": 631
+ },
+ {
+  "mix": "BTC+ETH+TRUMP",
+  "naam": "Kopen en vasthouden",
+  "eind": 32.35,
+  "orders": 3,
+  "kosten": 0.17,
+  "max_daling": 0.628,
+  "beste30": 0.582,
+  "mediaan30": -0.015,
+  "slechtste30": -0.389,
+  "vensters": 600,
+  "verdubbeld": 0,
+  "winst_pct": 0.45,
+  "per_munt": {
+   "BTC": 0.72,
+   "ETH": 0.86,
+   "TRUMP": 0.07
+  },
+  "dagen": 630
+ }
+]

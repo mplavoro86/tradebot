@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tradebot dashboard</title>
+<meta name="claude:search" content="Dashboard van een crypto-tradebot die met nepgeld oefent. Toont de totale waarde, een vergelijking met kopen en niets doen, koersgrafieken per munt, een logboek van alle orders en een strategietest. Donkere pagina met grote cijfers en grafieken, portfolio tracker, trading log.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--up:#281a2f;--ink:#fff;--mut:#c3b4cd;--line:#46344f;--rose:#e8607f;--dusk:#7f7be0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+section,header{max-width:1100px;margin:auto;padding:20px 16px}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:500;line-height:1.1;margin:0}
+h1{font-size:20px}h2{font-size:28px;margin:20px 0 14px}h3{font-size:20px}p{margin:4px 0}
+.m{color:var(--mut);font-size:14px}.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.big{font:300 clamp(60px,17vw,112px)/1 "Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.03em;margin:18px 0 6px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:0;border-radius:8px;background:none;color:var(--mut);cursor:pointer}
+button[aria-pressed=true]{background:var(--up);color:var(--ink);font-weight:600}button:focus-visible,svg:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+svg{display:block;width:100%;touch-action:pan-y}svg text{fill:var(--mut);font-size:13px}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--mut);margin:8px 0}.key i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}
+.tip{min-height:24px;font-size:14px}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;margin:18px 0 0}dt{color:var(--mut);font-size:14px}dd{margin:2px 0 0;font-size:20px;font-family:"Inter Tight",Inter,sans-serif}
+.coins{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:32px}
+ol{list-style:none;margin:0;padding:0}li{padding:12px 0;border-top:1px solid var(--line)}.num{white-space:nowrap;font-weight:600}
+.bar{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--dusk);min-width:3px;margin-top:5px}.on .bar{background:var(--rose)}
+.warn{background:var(--rose);color:#1a0f1f;padding:12px 14px;border-radius:8px;font-weight:600}
+</style></head><body>
+<header><div class="row"><h1>Tradebot</h1><div role="group" aria-label="Weergave"><button id="v-nu">Nu</button><button id="v-terug">Terugblik</button></div></div>
+<p class="m" id="mode"></p><p class="warn" id="stop" hidden>Noodstop bereikt. De bot handelt niet meer.</p>
+<p class="big" id="tot"></p><p id="res"></p></header>
+<section><div class="row"><div class="key"><span><i style="background:var(--rose)"></i>Bot</span><span><i style="background:var(--dusk)"></i>Kopen en niets doen</span></div>
+<div role="group" aria-label="Periode"><button data-r="30">30 dagen</button><button data-r="90">90 dagen</button><button data-r="9999">Alles</button></div></div>
+<div id="main"></div><p class="tip" id="tip" aria-live="polite"></p><dl id="stats"></dl></section>
+<section><h2>Munten</h2><div class="key"><span><i style="background:var(--rose)"></i>Koers</span><span><i style="background:var(--dusk)"></i>Gemiddelde van 50 dagen</span></div><div class="coins" id="coins"></div></section>
+<section><h2>Logboek</h2><div role="group" aria-label="Filter op munt" id="filter"></div><ol id="log"></ol><button id="more" aria-pressed="true">Toon meer</button></section>
+<section id="testsec"><h2>Waarom de bot 1x per dag beslist</h2><p class="m">Wat €&nbsp;50 werd in de test op echte koersen, januari 2025 t/m november 2026, met kosten.</p><ol id="test"></ol></section>
+<script type="application/json" id="data">__DATA__</script>
+<script>{
+const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i),DAY=864e5;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const eur=(x,sign,small)=>{const a=Math.abs(x),r=a<.005&&!small?0:a;return(r&&x<0?'-':sign&&r?'+':'')+'€\u00a0'+r.toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:small&&a<1?4:2})};
+const dat=(t,h)=>new Date(t).toLocaleString('nl-NL',{timeZone:'Europe/Amsterdam',day:'numeric',month:'short',year:'numeric',...(h?{hour:'2-digit',minute:'2-digit'}:{})});
+let view='nu',range=9999,coin='alle',shown=10;
+const S=()=>D[view],worth=m=>m.cash+m.units*m.koers;
+// rows: [tijd, waarde, vergelijking|null]; tekent twee lijnen op een as
+function chart(box,rows,h,tip,label,base){
+  const w=box.clientWidth||340,B=44,T=20,all=rows.flatMap(r=>[r[1],r[2]]).filter(v=>v!=null);if(base)all.push(base);
+  let lo=Math.min(...all),hi=Math.max(...all);if(hi===lo){hi+=1;lo-=1}
+  const x=i=>rows.length<2?w/2:2+i/(rows.length-1)*(w-8),y=v=>T+(hi-v)/(hi-lo)*(h-T-B);
+  const line=(k,c)=>{let p='',on=0;rows.forEach((r,i)=>{if(r[k]==null)return;p+=(on?'L':'M')+x(i).toFixed(1)+' '+y(r[k]).toFixed(1);on=1});return`<path d="${p}" fill="none" stroke="var(--${c})" stroke-width="2" stroke-linejoin="round"/>`};
+  box.innerHTML=`<svg height="${h}" viewBox="0 0 ${w} ${h}" role="img" tabindex="0" aria-label="${label}"><text x="0" y="13">${eur(hi,0,1)}</text><text x="0" y="${h-B+18}">${eur(lo,0,1)}</text>${base?`<line x1="0" x2="${w}" y1="${y(base)}" y2="${y(base)}" stroke="var(--line)"/>`:''}${line(2,'dusk')}${line(1,'rose')}<g></g><text x="0" y="${h-4}">${dat(rows[0][0])}</text><text x="${w}" y="${h-4}" text-anchor="end">${dat(rows.at(-1)[0])}</text></svg>`;
+  const svg=box.firstChild,g=svg.querySelector('g');let at=rows.length-1;
+  const show=i=>{at=Math.max(0,Math.min(rows.length-1,i));const r=rows[at];g.innerHTML=`<line x1="${x(at)}" x2="${x(at)}" y1="${T}" y2="${h-B}" stroke="var(--mut)" stroke-width="1"/>`+[[2,'dusk'],[1,'rose']].filter(k=>r[k[0]]!=null).map(k=>`<circle cx="${x(at)}" cy="${y(r[k[0]])}" r="4.5" fill="var(--${k[1]})" stroke="var(--bg)" stroke-width="2"/>`).join('');tip(r)};
+  svg.onpointermove=svg.onpointerdown=e=>show(Math.round((e.clientX-svg.getBoundingClientRect().left-2)/(w-8)*(rows.length-1)));
+  svg.onpointerleave=()=>{g.innerHTML='';tip(null)};
+  svg.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();show(at+d)}};
+}
+const press=(q,f)=>document.querySelectorAll(q).forEach(b=>b.setAttribute('aria-pressed',f(b)));
+function charts(){
+  const s=S(),h=s.historie.slice(-range);
+  if(h.length>1)chart($('main'),h,innerWidth<600?260:340,r=>{$('tip').textContent=r?`${dat(r[0])}: bot ${eur(r[1])}, niets doen ${eur(r[2])}`:'Dunne lijn: je inleg. Raak de grafiek aan voor de waarde per dag.'},'Waarde van de bot en van kopen en niets doen',s.inleg);
+  else{$('main').innerHTML='<p>De grafiek begint zodra de bot twee dagen heeft gedraaid. Bij Terugblik zie je hoe dat eruitziet.</p>';$('tip').textContent=''}
+  if(h.length>1)$('tip').textContent='Dunne lijn: je inleg. Raak de grafiek aan voor de waarde per dag.';
+  Object.keys(s.munten).forEach((c,i)=>{const k=s.koersen[c]||[],box=$('c'+i),t=$('t'+i);if(k.length<2)return;
+    const rows=k.map((r,j)=>[r[0],r[1],j>=49?k.slice(j-49,j+1).reduce((a,q)=>a+q[1],0)/50:null]).slice(-120);
+    chart(box,rows,190,r=>{t.textContent=r?`${dat(r[0])}: ${eur(r[1],0,1)}${r[2]?`, gemiddeld ${eur(r[2],0,1)}`:''}`:''},`Koers van ${esc(c)}`)});
+}
+function logs(){
+  const l=S().log.filter(e=>coin==='alle'||e.munt===coin).reverse();
+  $('log').innerHTML=l.slice(0,shown).map(e=>`<li><div class="row"><b>${e.actie==='koop'?'Gekocht':'Verkocht'}: ${esc(e.munt)}</b><span class="num">${eur(e.bedrag)}</span></div><p>${esc(e.reden[0].toUpperCase()+e.reden.slice(1))}${e.resultaat!=null?`. Resultaat <b>${eur(e.resultaat,1)}</b>`:''}</p><p class="m">${dat(e.tijd,1)}, koers ${eur(e.koers,0,1)}, kosten ${eur(e.kosten)}</p></li>`).join('')||'<li>Nog geen orders. De bot koopt pas als een munt stijgt.</li>';
+  $('more').hidden=l.length<=shown;press('#filter button',b=>b.dataset.c===coin);
+}
+function draw(){
+  const s=S(),M=Object.entries(s.munten),tot=M.reduce((a,[,m])=>a+worth(m),0),sold=s.log.filter(e=>e.resultaat!=null),d=tot-s.inleg;
+  press('#v-nu',()=>view==='nu');press('#v-terug',()=>view==='terug');press('[data-r]',b=>+b.dataset.r===range);
+  $('mode').textContent=view==='nu'?'Oefenen met nepgeld op echte koersen van Bitvavo.':'Test op het verleden: zo had de bot het gedaan van januari 2025 t/m november 2026.';
+  $('stop').hidden=!s.gestopt;$('tot').textContent=eur(tot);$('res').textContent=`${eur(d,1)} (${(d/s.inleg*100).toLocaleString('nl-NL',{maximumFractionDigits:1})}%) sinds de inleg van ${eur(s.inleg)}`;
+  $('stats').innerHTML=[['Laatste controle',dat(s.laatste_run,1)],['Belegd',eur(M.reduce((a,[,m])=>a+m.units*m.koers,0))],['Betaalde kosten',eur(s.log.reduce((a,e)=>a+e.kosten,0))],['Verkopen met winst',sold.length?`${sold.filter(e=>e.resultaat>0).length} van ${sold.length}`:'Nog geen'],['Noodstop bij',eur(s.inleg*.7)]].map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('');
+  $('coins').innerHTML=M.map(([c,m],i)=>{const k=(s.koersen[c]||[]).map(r=>r[1]),avg=n=>k.slice(-n).reduce((a,b)=>a+b,0)/n;let why='Te weinig koersdata.';
+    if(k.length>=50){const f=avg(20),sl=avg(50),p=k.at(-1);
+      why=m.units?`Verkoopt als de dagkoers onder ${eur(m.peak*.88,0,1)} sluit, of als de trend draait.`:`Koopt nog niet: ${[p<=sl*1.01&&`de koers moet boven ${eur(sl*1.01,0,1)} sluiten`,f<=sl&&'het gemiddelde van 20 dagen moet boven dat van 50 dagen komen'].filter(Boolean).join(' en ')||'wacht op de volgende dagcontrole'}.`}
+    return`<div><div class="row"><h3>${esc(c)}</h3><span class="num">${eur(worth(m))} ${m.units?'belegd':'in euro'}</span></div><p class="m">Koers ${eur(m.koers,0,1)}</p><div id="c${i}"></div><p class="tip m" id="t${i}"></p><p>${why}</p></div>`}).join('');
+  $('filter').innerHTML=['alle',...M.map(r=>r[0])].map(c=>`<button data-c="${esc(c)}">${c==='alle'?'Alle':esc(c)}</button>`).join('');
+  charts();logs();
+}
+$('v-nu').onclick=()=>{view='nu';shown=10;draw()};$('v-terug').onclick=()=>{view='terug';shown=10;draw()};$('v-terug').hidden=!D.terug;
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{range=+b.dataset.r;press('[data-r]',q=>q===b);charts()});
+$('filter').onclick=e=>{const b=e.target.closest('button');if(b){coin=b.dataset.c;shown=10;logs()}};$('more').onclick=()=>{shown+=20;logs()};
+$('testsec').hidden=!D.test.length;const mx=Math.max(50,...D.test.map(r=>r.eind));
+$('test').innerHTML=D.test.map(r=>`<li class="${r.naam.includes('1x per dag')?'on':''}"><div class="row"><span>${esc(r.naam)}</span><span class="num">${eur(r.eind)}</span></div><span class="bar" style="width:${r.eind/mx*100}%"></span><p class="m">${r.orders} orders</p></li>`).join('');
+draw();let W=innerWidth;addEventListener('resize',()=>{if(innerWidth!==W){W=innerWidth;charts()}});
+}</script></body></html>
